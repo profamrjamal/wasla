@@ -2,6 +2,10 @@
 
 **Making communication easier for everyone.** A bilingual (Arabic-first, RTL / English LTR) accessibility communication web app. Plain HTML, CSS and JavaScript modules — no build step, no server code, no account.
 
+## Live
+
+https://profamrjamal.github.io/wasla/ (GitHub Pages; every push to `main` republishes it).
+
 ## Run it
 
 Camera and microphone only work on `https://` or `http://localhost`, so don't open `index.html` as a file.
