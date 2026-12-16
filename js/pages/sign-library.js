@@ -1,7 +1,7 @@
 import { t } from '../i18n.js';
 import { h, iconEl, btn, topbar, notice, toast, confirmDialog, modal, explainPermission, mediaErrorMessage, deniedHelp, icons } from '../ui.js';
 import { getLibrary, signStatus, addSign, deleteSign, clearSamples, addRecording, exportLibrary, importLibrary, resetLibrary, getSign, READY_RECORDINGS } from '../signs/library.js';
-import { loadHandLandmarker, startCamera, stopStream, detectLoop, features, clipFrame, drawLandmarks } from '../signs/hands.js';
+import { loadHandLandmarker, startCamera, stopStream, detectLoop, fitStage, features, clipFrame, drawLandmarks } from '../signs/hands.js';
 import { Avatar } from '../signs/avatar.js';
 
 const RECORD_MS = 2000, COUNTDOWN = 3, CLIP_FPS = 20;
@@ -54,9 +54,9 @@ export default function signLibrary(main) {
     const card = h('section', { class: 'card', style: { marginBottom: '18px', borderColor: 'var(--green-500)', borderWidth: '2px' } },
       h('h2', {}, iconEl('hand'), t('trainingTitle', { w: sign.ar + (sign.en ? ` (${sign.en})` : '') })),
       h('p', {}, t('trainStep')),
-      h('div', { style: { maxWidth: '640px' } }, stage),
+      h('div', { style: { maxWidth: '880px', marginInline: 'auto' } }, stage),
       progress,
-      h('div', { class: 'btn-row', style: { maxWidth: '640px' } }, recBtn, closeBtn));
+      h('div', { class: 'btn-row', style: { maxWidth: '880px', marginInline: 'auto' } }, recBtn, closeBtn));
     trainerSlot.replaceChildren(card);
     card.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
@@ -79,7 +79,7 @@ export default function signLibrary(main) {
     if (trainer !== tr) { stopStream(tr.stream); return; }
     status.textContent = t('showHands'); recBtn.disabled = false;
     tr.stop = detectLoop(landmarker, video, (result, now) => {
-      if (overlay.width !== video.videoWidth) { overlay.width = video.videoWidth; overlay.height = video.videoHeight; }
+      if (overlay.width !== video.videoWidth || overlay.height !== video.videoHeight) { overlay.width = video.videoWidth; overlay.height = video.videoHeight; fitStage(stage, video); }
       drawLandmarks(overlay.getContext('2d'), result);
       if (tr.recording) {
         const v = features(result);

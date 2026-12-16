@@ -99,6 +99,11 @@ export async function startCamera(video) {
   await video.play();
   return stream;
 }
+/** Shape the camera panel like the real camera picture (portrait on phones, landscape on laptops),
+ *  so the whole view is shown and there is room to sign. */
+export function fitStage(stage, video) {
+  if (video.videoWidth && video.videoHeight) stage.style.setProperty('--cam-ar', String(video.videoWidth / video.videoHeight));
+}
 export function stopStream(stream) { stream?.getTracks().forEach(t => t.stop()); }
 
 /** Runs detection on each new video frame; calls onFrame(result, now). Returns a stop function. */

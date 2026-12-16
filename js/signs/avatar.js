@@ -17,6 +17,13 @@ function restHand(side) {
 }
 const REST = [restHand(0), restHand(1)];
 
+// The camera preview is shown like a mirror (selfie view), so the person recording a sign sees
+// their mirror image. Recorded clips are stored in raw camera coordinates, so replaying them as-is
+// would show the sign flipped left-to-right compared with what the signer saw on screen.
+// Mirror each frame on replay (flip x and swap the two hand slots so each arm stays on its side).
+const mirrorHand = (hand) => hand ? hand.map((v, i) => (i % 2 === 0 ? 1 - v : v)) : null;
+const mirrorFrame = (f) => [mirrorHand(f[1]), mirrorHand(f[0])];
+
 const FINGERS = [[0, 1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12], [13, 14, 15, 16], [17, 18, 19, 20]];
 const PALM = [0, 1, 5, 9, 13, 17];
 
@@ -69,7 +76,7 @@ export class Avatar {
         await this._wait(900 / speed, alive);
         continue;
       }
-      const frames = step.clip.frames.map(f => [f[0] || null, f[1] || null]);
+      const frames = step.clip.frames.map(f => mirrorFrame([f[0] || null, f[1] || null]));
       if (!frames.length) continue;
       const fill = (f, prev) => [f[0] || prev[0], f[1] || prev[1]];
       // Missing hand in a frame → keep that hand at rest (it was not used for this sign).

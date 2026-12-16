@@ -319,7 +319,7 @@ input[type="range"] { width: 100%; accent-color: var(--primary); height: 36px; }
 @media (min-width: 900px) { .two-col { grid-template-columns: 1.25fr 1fr; align-items: start; } }
 
 .stage {
-  position: relative; width: 100%; aspect-ratio: 4 / 3; border-radius: var(--radius-lg); overflow: hidden;
+  position: relative; width: 100%; aspect-ratio: var(--cam-ar, 4 / 3); border-radius: var(--radius-lg); overflow: hidden;
   background: linear-gradient(160deg, #0b3b2a, #0f5a40); color: #fff; box-shadow: var(--shadow);
 }
 .stage video, .stage canvas.overlay { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
@@ -467,13 +467,19 @@ footer.app-foot { text-align: center; color: var(--ink-soft); font-size: .85rem;
 /* ---------- Sizing fixes: keep media panels inside the screen on every device ---------- */
 .btn { white-space: nowrap; }
 .btn-row > .btn { flex: 1 1 auto; min-width: 120px; }
-.stage { width: min(100%, calc(62vh * 4 / 3)); margin-inline: auto; }
-.avatar-stage { width: min(100%, 58vh, 560px); max-height: none; margin-inline: auto; }
-@media (min-width: 900px) { .avatar-stage { width: min(100%, 68vh, 560px); } }
+/* More room to sign: the camera panel takes the shape of the real camera picture (set from JS as
+   --cam-ar), so nothing is cropped away, and it may use up to 78% of the screen height. */
+.stage { width: min(100%, calc(78vh * var(--cam-ar, 4 / 3))); width: min(100%, calc(78dvh * var(--cam-ar, 4 / 3))); margin-inline: auto; }
+.avatar-stage { width: min(100%, 66vh, 640px); width: min(100%, 66dvh, 640px); max-height: none; margin-inline: auto; }
+@media (min-width: 900px) { .avatar-stage { width: min(100%, 76vh, 680px); width: min(100%, 76dvh, 680px); } }
+/* Wide screens: give the camera or avatar column the larger share of a wider page. */
+.page:has(.two-col) { max-width: 1280px; }
+@media (min-width: 900px) { .two-col { grid-template-columns: 1.6fr 1fr; } }
 .transcript { max-height: 50vh; }
 @media (max-width: 420px) {
   h1 { font-size: 1.6rem; }
   .page { padding-inline: 14px; }
+  .stage, .avatar-stage { border-radius: var(--radius); }
   .topbar { margin-inline: -14px; padding-inline: 14px; }
   .topbar h1 { font-size: 1.05rem; }
   .card { padding: 16px; }
@@ -488,8 +494,8 @@ footer.app-foot { text-align: center; color: var(--ink-soft); font-size: .85rem;
 @media (max-height: 500px) and (orientation: landscape) {
   .welcome { justify-content: flex-start; padding-top: 70px; }
   .welcome .logo { width: 80px; height: 80px; margin-bottom: 10px; }
-  .stage { width: min(100%, calc(75vh * 4 / 3)); }
-  .avatar-stage { width: min(100%, 75vh); }
+  .stage { width: min(100%, calc(85vh * var(--cam-ar, 4 / 3))); }
+  .avatar-stage { width: min(100%, 85vh); }
 }
 .notice > div { min-width: 0; }
 .notice .btn { white-space: normal; max-width: 100%; min-width: 0; }

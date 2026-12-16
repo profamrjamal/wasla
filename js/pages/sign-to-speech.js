@@ -4,7 +4,7 @@ import { getSettings } from '../store.js';
 import { speak } from '../speech.js';
 import { getLibrary, trainedSigns, getSign, signStatus } from '../signs/library.js';
 import { SignClassifier } from '../signs/classifier.js';
-import { loadHandLandmarker, startCamera, stopStream, detectLoop, features, drawLandmarks } from '../signs/hands.js';
+import { loadHandLandmarker, startCamera, stopStream, detectLoop, fitStage, features, drawLandmarks } from '../signs/hands.js';
 
 const WINDOW = 10, AGREE = 7;      // smoothing: 7 of the last 10 frames must agree
 const UNKNOWN_FRAMES = 40;         // ~1.5 s of visible hands with no accepted sign → "not recognized"
@@ -51,7 +51,7 @@ export default function signToSpeech(main) {
   // ---- Recognition state ----
   let hist = [], lastCommitted = null, absent = 0, unknownRun = 0, flashUntil = 0;
   function onFrame(result, now) {
-    if (overlay.width !== video.videoWidth) { overlay.width = video.videoWidth; overlay.height = video.videoHeight; }
+    if (overlay.width !== video.videoWidth || overlay.height !== video.videoHeight) { overlay.width = video.videoWidth; overlay.height = video.videoHeight; fitStage(stage, video); }
     drawLandmarks(overlay.getContext('2d'), result);
     const v = features(result);
     if (!v) {
