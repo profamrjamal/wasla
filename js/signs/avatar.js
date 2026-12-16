@@ -1,6 +1,6 @@
 // 2D signing avatar. It replays recorded hand-landmark motion clips from the Sign Library:
 // the hands it shows are the real recorded hand shapes and movements, attached to a drawn body
-// framed like a webcam view (which is how the signs were captured).
+// that faces the viewer, framed like a webcam view (which is how the signs were captured).
 
 // Relaxed open-hand template (wrist at origin, wrist→middle-knuckle = 1, fingers pointing up).
 const TEMPLATE = [
@@ -17,12 +17,26 @@ function restHand(side) {
 }
 const REST = [restHand(0), restHand(1)];
 
-// The camera preview is shown like a mirror (selfie view), so the person recording a sign sees
-// their mirror image. Recorded clips are stored in raw camera coordinates, so replaying them as-is
-// would show the sign flipped left-to-right compared with what the signer saw on screen.
-// Mirror each frame on replay (flip x and swap the two hand slots so each arm stays on its side).
-const mirrorHand = (hand) => hand ? hand.map((v, i) => (i % 2 === 0 ? 1 - v : v)) : null;
-const mirrorFrame = (f) => [mirrorHand(f[1]), mirrorHand(f[0])];
+// Clips hold raw camera coordinates: the picture a person facing the signer would see. The avatar
+// also faces the viewer, so the same coordinates give the avatar the signer's own hand moving the
+// signer's own way (a right hand moving outward to the right shows as the avatar's right hand,
+// on the viewer's left, moving outward). No mirroring.
+// Which arm a hand attaches to is decided from where the hand actually is in the clip, not from the
+// tracker's left/right label (which can be wrong), so an arm never reaches across the body.
+// Side 0 = canvas-left shoulder (the avatar's right), side 1 = canvas-right shoulder (the avatar's left).
+export function handsBySide(frames) {
+  const mean = [0, 1].map(k => {
+    let sum = 0, n = 0;
+    for (const f of frames) if (f[k]) { sum += f[k][0]; n++; }
+    return n ? sum / n : null;
+  });
+  let swap;
+  if (mean[0] !== null && mean[1] !== null) swap = mean[0] > mean[1];
+  else if (mean[0] !== null) swap = mean[0] >= 0.5;   // lone hand on the right half belongs to side 1
+  else if (mean[1] !== null) swap = mean[1] < 0.5;    // lone hand on the left half belongs to side 0
+  else swap = false;
+  return swap ? frames.map(f => [f[1], f[0]]) : frames;
+}
 
 const FINGERS = [[0, 1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12], [13, 14, 15, 16], [17, 18, 19, 20]];
 const PALM = [0, 1, 5, 9, 13, 17];
@@ -76,7 +90,7 @@ export class Avatar {
         await this._wait(900 / speed, alive);
         continue;
       }
-      const frames = step.clip.frames.map(f => mirrorFrame([f[0] || null, f[1] || null]));
+      const frames = handsBySide(step.clip.frames.map(f => [f[0] || null, f[1] || null]));
       if (!frames.length) continue;
       const fill = (f, prev) => [f[0] || prev[0], f[1] || prev[1]];
       // Missing hand in a frame → keep that hand at rest (it was not used for this sign).
